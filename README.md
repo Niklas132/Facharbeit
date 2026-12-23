@@ -12,7 +12,7 @@
 
    Check with `ollama list` that all three are installed.
 
-2. Create a Python environment and install the dependencies:
+2. Create a Python environment (tested with Python 3.11) and install the dependencies:
 
    ```
    python -m venv .venv
@@ -22,6 +22,20 @@
    ```
 
 3. Loading GSM8K needs an internet connection the first time. After that the dataset is cached.
+
+## Usage
+
+Run the experiment (this is the command that produced `results/results_seed28.csv`):
+
+```
+python main.py --n 200 --seed 28 --out results/results_seed28.csv
+```
+
+Evaluate the results (writes `summary.csv`, `mcnemar.csv`, `tokens.csv` and `accuracy.png` to `results/`):
+
+```
+python evaluation/analyze.py results/results_seed28.csv
+```
 
 ## AI-generated content
 

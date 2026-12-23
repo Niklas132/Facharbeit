@@ -62,7 +62,7 @@ def main():
     """Main function to run the evaluation of models on various tasks."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["llama3.2:3b", "qwen2.5:7b", "llama3.1:8b"])
-    ap.add_argument("--n", type=int, default=100, help="Items pro Aufgabe")
+    ap.add_argument("--n", type=int, default=200, help="Items pro Aufgabe")
     ap.add_argument("--seed", type=int, default=28)
     ap.add_argument("--out", default=str(RESULTS_DIR / "results.csv"))
     ap.add_argument("--max-tokens", type=int, default=512)
