@@ -11,7 +11,7 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
           "September", "October", "November", "December"]
 
 def gen_letters(n: int, seed: int, words: int = 2) -> list[dict]:
-    """Erzeugt n Aufgaben: letzte Buchstaben der Woerter aneinanderhaengen (Wei et al. Abschn. 5)."""
+    """Generates n Tasks"""
     rng = random.Random(seed)
     items = []
     seen = set()
