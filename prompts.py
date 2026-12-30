@@ -54,7 +54,7 @@ def example_questions(task):
 
 
 def build_prompt(item, mode):
-    # mode ist "direct" oder "cot"
+    # mode is "direct" or "cot"
     parts = []
     for q, cot, ans in few_shot_examples(item["task"]):
         if mode == "cot":

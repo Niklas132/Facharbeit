@@ -45,7 +45,7 @@ def gen_letters(n: int, seed: int, words: int = 2) -> list[dict]:
     return items
 
 def gen_extract(n, seed):
-    """Saetze mit Zahler, Datum, Betrag. Datum und Betrag muessen normalisiert werden."""
+    """Sentences with payer, date and amount. Date and amount have to be normalized."""
     rng = random.Random(seed)
     items = []
     seen = set()

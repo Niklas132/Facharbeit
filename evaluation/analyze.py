@@ -1,8 +1,8 @@
-# Auswertung der Ergebnisse
+# Evaluation of the results
 #
 #   python evaluation/analyze.py results/results_seed28.csv
 #
-# Erzeugt summary.csv, mcnemar.csv, tokens.csv und accuracy.png im Ordner results/.
+# Creates summary.csv, mcnemar.csv, tokens.csv and accuracy.png in the results/ folder.
 import sys
 from pathlib import Path
 
@@ -13,12 +13,12 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binomtest
 
-# Projektordner = eine Ebene ueber evaluation/
+# Project folder = one level above evaluation/
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
 def wilson_ci(k, n, z=1.96):
-    # 95%-Konfidenzintervall nach Wilson
+    # 95% Wilson confidence interval
     if n == 0:
         return np.nan, np.nan
     p = k / n
@@ -29,14 +29,14 @@ def wilson_ci(k, n, z=1.96):
 
 
 def holm_correction(pvals):
-    # Holm-Bonferroni, Ergebnis in derselben Reihenfolge wie die Eingabe
+    # Holm-Bonferroni, result in the same order as the input
     m = len(pvals)
     order = sorted(range(m), key=lambda i: pvals[i])
     adjusted = [0.0] * m
     running_max = 0.0
     for rank, i in enumerate(order):
         p = min(1.0, (m - rank) * pvals[i])
-        running_max = max(running_max, p)   # darf nicht wieder kleiner werden
+        running_max = max(running_max, p)   # must not decrease again
         adjusted[i] = running_max
     return adjusted
 
@@ -53,7 +53,7 @@ def accuracy_table(df):
 
 
 def mcnemar_table(df):
-    # exakter McNemar-Test: direct vs. cot auf denselben Items
+    # exact McNemar test: direct vs. cot on the same items
     rows = []
     for (model, task), g in df.groupby(["model", "task"]):
         p = g.pivot(index="item_id", columns="mode", values="correct").dropna()
@@ -78,7 +78,7 @@ def mcnemar_table(df):
 
 
 def token_table(df):
-    # Median und Max zusaetzlich zum Mittelwert, weil einzelne Ausreisser den Mittelwert ziehen
+    # Median and max in addition to the mean, because single outliers skew the mean
     keys = ["model", "task", "mode"]
     tok = df.groupby(keys).agg(
         prompt_tokens=("prompt_tokens", "mean"),
@@ -91,7 +91,7 @@ def token_table(df):
         output_tokens_max=("output_tokens", "max"),
     ).reset_index()
 
-    # alte CSVs haben noch keine Spalte done_reason
+    # old CSVs do not have a done_reason column yet
     if "done_reason" in df.columns:
         df["truncated"] = (df.done_reason == "length").astype(int)
         cut = df.groupby(keys).truncated.sum().reset_index(name="n_truncated")
@@ -116,7 +116,7 @@ def plot_accuracy(summary, path):
         ax.set_title(model)
         ax.set_ylim(0, 1)
 
-    axes[0][0].set_ylabel("Accuracy (95%-Wilson-KI)")
+    axes[0][0].set_ylabel("Accuracy (95% Wilson CI)")
     axes[0][0].legend()
     fig.tight_layout()
     fig.savefig(path, dpi=200)
@@ -142,7 +142,7 @@ def main(path):
     print(mc.round(3).to_string(index=False))
     print()
     print(tok.round(1).to_string(index=False))
-    print(f"\ngeschrieben nach {RESULTS_DIR}")
+    print(f"\nwritten to {RESULTS_DIR}")
 
 
 if __name__ == "__main__":

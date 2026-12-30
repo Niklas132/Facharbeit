@@ -13,7 +13,7 @@ from tasks.coin_turn import gen_coin_turn
 from tasks.gsm8k import load_gsm8k
 from tasks.last_letter import gen_letters, gen_extract
 
-# Ergebnisse landen immer im Ordner results/ neben dieser Datei, egal von wo das Skript startet
+# Results always go to the results/ folder next to this file, no matter where the script is started from
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 COLUMNS = ["model", "mode", "task", "item_id", "truth", "raw_output", "pred", "correct",
@@ -35,7 +35,7 @@ def check_few_shot_test_item(items):
     """Checks that no test item is also a few-shot example."""
     for item in items:
         if item["question"] in prompts.example_questions(item["task"]):
-            raise RuntimeError(f"Testitem {item['id']} ist auch ein Beispiel ({item['task']})")
+            raise RuntimeError(f"Test item {item['id']} is also a few-shot example ({item['task']})")
 
 
 def ask_model(client, model, prompt, max_tokens=512):
@@ -62,7 +62,7 @@ def main():
     """Main function to run the evaluation of models on various tasks."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["llama3.2:3b", "qwen2.5:7b", "llama3.1:8b"])
-    ap.add_argument("--n", type=int, default=200, help="Items pro Aufgabe")
+    ap.add_argument("--n", type=int, default=200, help="Items per task")
     ap.add_argument("--seed", type=int, default=28)
     ap.add_argument("--out", default=str(RESULTS_DIR / "results.csv"))
     ap.add_argument("--max-tokens", type=int, default=512)
@@ -74,7 +74,7 @@ def main():
     check_few_shot_test_item(items)
 
     if os.path.exists(args.out):
-        sys.exit(f"{args.out} gibt es schon, bitte einen neuen Namen mit --out angeben.")
+        sys.exit(f"{args.out} already exists, please choose a new name with --out.")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     f = open(args.out, "w", newline="", encoding="utf-8")
     writer = csv.DictWriter(f, fieldnames=COLUMNS)
@@ -113,7 +113,7 @@ def main():
                     print(f"{count}/{total}  {model} {mode} {item['task']}")
 
     f.close()
-    print("fertig ->", args.out)
+    print("done ->", args.out)
 
 
 if __name__ == "__main__":
